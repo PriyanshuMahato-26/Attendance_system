@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Work Calendar</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .calendar-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 24px;
+            margin: 20px auto;
+            max-width: 900px;
+        }
+        
+        .calendar-header {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #666;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .close-btn:hover {
+            color: #333;
+        }
+        
+        .weekend-option {
+            margin-bottom: 20px;
+        }
+        
+        .weekend-checkbox {
+            margin-right: 8px;
+            width: 16px;
+            height: 16px;
+        }
+        
+        .weekend-label {
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+        }
+        
+        .define-weekend {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .calendar-grid {
+            background: #f8f9fb;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .grid-header {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            margin-bottom: 10px;
+        }
+        
+        .day-row {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .day-row:last-child {
+            border-bottom: none;
+        }
+        
+        .day-label {
+            width: 120px;
+            font-size: 14px;
+            color: #333;
+            margin: 0;
+        }
+        
+        .week-columns {
+            display: flex;
+            flex: 1;
+            gap: 12px;
+        }
+        
+        .week-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 40px;
+        }
+        
+        .week-header {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+            text-align: center;
+            padding: 4px;
+            font-weight: 500;
+        }
+        
+        .day-checkbox {
+            width: 18px;
+            height: 18px;
+            margin: 4px 0;
+            cursor: pointer;
+        }
+        
+        .dropdown-container {
+            position: relative;
+            width: 100%;
+            max-width: 100px;
+            display: none;
+        }
+        
+        .custom-dropdown {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 6px 20px 6px 8px;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            width: 100%;
+            position: relative;
+            text-align: left;
+            min-height: 28px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .custom-dropdown::after {
+            content: '▼';
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 8px;
+            color: #666;
+        }
+        
+        .custom-dropdown:hover {
+            border-color: #999;
+        }
+        
+        .dropdown-menu-custom {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .dropdown-item-custom {
+            padding: 6px 8px;
+            font-size: 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .dropdown-item-custom:hover {
+            background: #f8f9fa;
+        }
+        
+        .dropdown-item-custom:last-child {
+            border-bottom: none;
+        }
+        
+        .calendar-year {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .btn-save {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .btn-save:hover {
+            background: #0056b3;
+        }
+        
+        .btn-cancel {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .btn-cancel:hover {
+            background: #545b62;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .calendar-container {
+                margin: 10px;
+                padding: 16px;
+            }
+            
+            .week-columns {
+                gap: 6px;
+            }
+            
+            .day-label {
+                width: 90px;
+                font-size: 13px;
+            }
+            
+            .week-header {
+                font-size: 11px;
+            }
+            
+            .custom-dropdown {
+                font-size: 11px;
+                padding: 4px 16px 4px 6px;
+                min-height: 24px;
+            }
+            
+            .dropdown-container {
+                max-width: 80px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .calendar-container {
+                padding: 12px;
+            }
+            
+            .day-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+                padding: 12px 0;
+            }
+            
+            .week-columns {
+                width: 100%;
+                justify-content: space-between;
+                gap: 8px;
+            }
+            
+            .day-label {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+            
+            .week-column {
+                min-width: 50px;
+            }
+            
+            .dropdown-container {
+                max-width: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="calendar-container">
+            <div class="calendar-header">
+                <span>Add Work Calendar</span>
+                <button class="close-btn" onclick="closeModal()" aria-label="Close">&times;</button>
+            </div>
+            
+            <div class="define-weekend">Define weekend</div>
+            
+            <div class="weekend-option">
+                <label class="weekend-label">
+                    <input type="checkbox" id="halfWorkingDay" class="weekend-checkbox">
+                    Half working day & half weekend
+                </label>
+            </div>
+            
+            <div class="calendar-grid">
+                <!-- Header Row -->
+                <div class="grid-header">
+                    <div class="day-label"></div>
+                    <div class="week-columns">
+                        <div class="week-column">
+                            <div class="week-header">All</div>
+                        </div>
+                        <div class="week-column">
+                            <div class="week-header">1st</div>
+                        </div>
+                        <div class="week-column">
+                            <div class="week-header">2nd</div>
+                        </div>
+                        <div class="week-column">
+                            <div class="week-header">3rd</div>
+                        </div>
+                        <div class="week-column">
+                            <div class="week-header">4th</div>
+                        </div>
+                        <div class="week-column">
+                            <div class="week-header">5th</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sunday Row -->
+                <div class="day-row">
+                    <div class="day-label">Sunday</div>
+                    <div class="week-columns">
+                        <div class="week-column">
+                            <input type="checkbox" class="day-checkbox" data-day="" data-week="all">
+                        </div>
+                        
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="sunday" data-week="1st">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="sunday" data-week="2nd">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="sunday" data-week="3rd">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="sunday" data-week="4th">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="sunday" data-week="5th">
+                        </div>
+                    </div>
+                
+                  <!-- Monday Row -->
+                <div class="day-row">
+                    <div class="day-label">Monday</div>
+                    <div class="week-columns">
+                        <div class="week-column">
+                            <input type="checkbox" class="day-checkbox" data-day="monday" data-week="all">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="monday" data-week="1st">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="monday" data-week="2nd">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="monday" data-week="3rd">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="monday" data-week="4th">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="monday" data-week="5th">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tuesday Row -->
+                <div class="day-row">
+                    <div class="day-label">Tuesday</div>
+                    <div class="week-columns">
+                        <div class="week-column">
+                            <input type="checkbox" class="day-checkbox" data-day="tuesday" data-week="all">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="tuesday" data-week="1st">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="tuesday" data-week="2nd">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOptions(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="tuesday" data-week="3rd">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="tuesday" data-week="4th">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="tuesday" data-week="5th">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Wednesday Row -->
+                <div class="day-row">
+                    <div class="day-label">Wednesday</div>
+                    <div class="week-columns">
+                        <div class="week-column">
+                            <input type="checkbox" class="day-checkbox" data-day="wednesday" data-week="all">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="wednesday" data-week="1st">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="wednesday" data-week="2nd">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="wednesday" data-week="3rd">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="wednesday" data-week="4th">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="wednesday" data-week="5th">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Thursday Row -->
+                <div class="day-row">
+                    <div class="day-label">Thursday</div>
+                    <div class="week-columns">
+                        <div class="week-column">
+                            <input type="checkbox" class="day-checkbox" data-day="thursday" data-week="all">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="thursday" data-week="1st">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="thursday" data-week="2nd">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="thursday" data-week="3rd">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="thursday" data-week="4th">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                                  <input type="checkbox" class="day-checkbox" data-day="wednesday" data-week="5th">
+                        </div>
+                    </div>
+                </div>
+                <!-- Friday Row -->
+                <div class="day-row">
+                    <div class="day-label">Friday</div>
+                    <div class="week-columns">
+                        <div class="week-column">
+                            <input type="checkbox" class="day-checkbox" data-day="friday" data-week="all">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="friday" data-week="1st">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="friday" data-week="2nd">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="friday" data-week="3rd">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="friday" data-week="4th">
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="friday" data-week="5th">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Saturday Row -->
+                <div class="day-row">
+                    <div class="day-label">Saturday</div>
+                    <div class="week-columns">
+                        <div class="week-column">
+                            <input type="checkbox" class="day-checkbox" data-day="saturday" data-week="all" checked>
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="saturday" data-week="1st" checked>
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="saturday" data-week="2nd" checked>
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="saturday" data-week="3rd" checked>
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="saturday" data-week="4th" checked>
+                        </div>
+                        <div class="week-column">
+                            <div class="dropdown-container">
+                                <div class="custom-dropdown" onclick="toggleDropdown(this)">Full Day</div>
+                                <div class="dropdown-menu-custom">
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, 'Full Day')">Full Day</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '1st Half')">1st Half</div>
+                                    <div class="dropdown-item-custom" onclick="selectOption(this, '2nd Half')">2nd Half</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="day-checkbox" data-day="saturday" data-week="5th" checked>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="calendar-year">Calendar year definition</div>
+            
+            <div class="action-buttons">
+                <button class="btn-save" onclick="saveCalendar()">Save</button>
+                <button class="btn-cancel" onclick="cancelForm()">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize the form state
+        function initializeForm() {
+            const halfWorkingDayCheckbox = document.getElementById('halfWorkingDay');
+            const dropdownContainers = document.querySelectorAll('.dropdown-container');
+            const checkboxes = document.querySelectorAll('.day-checkbox');
+            
+            // Initially hide dropdowns and show checkboxes
+            dropdownContainers.forEach(container => {
+                container.style.display = 'none';
+            });
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.style.display = 'block';
+            });
+        }
+
+        // Handle half working day checkbox toggle
+        document.getElementById('halfWorkingDay').addEventListener('change', function() {
+            const isChecked = this.checked;
+            const dropdownContainers = document.querySelectorAll('.dropdown-container');
+            const checkboxes = document.querySelectorAll('.day-checkbox');
+            
+            dropdownContainers.forEach(container => {
+                container.style.display = isChecked ? 'block' : 'none';
+            });
+            
+            // Handle checkbox visibility - hide individual week checkboxes, keep "All" column visible
+            checkboxes.forEach(checkbox => {
+                const isAllColumn = checkbox.dataset.week === 'all';
+                if (!isAllColumn) {
+                    checkbox.style.display = isChecked ? 'none' : 'block';
+                }
+            });
+        });
+        
+        // Handle dropdown functionality
+        function toggleDropdown(dropdown) {
+            const menu = dropdown.nextElementSibling;
+            const isVisible = menu.style.display === 'block';
+            
+            // Close all other dropdowns first
+            document.querySelectorAll('.dropdown-menu-custom').forEach(otherMenu => {
+                otherMenu.style.display = 'none';
+            });
+            
+            // Toggle current dropdown
+            menu.style.display = isVisible ? 'none' : 'block';
+        }
+        
+        function selectOption(item, value) {
+            const dropdown = item.closest('.dropdown-container').querySelector('.custom-dropdown');
+            dropdown.textContent = value;
+            item.closest('.dropdown-menu-custom').style.display = 'none';
+        }
+        
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.dropdown-container')) {
+                document.querySelectorAll('.dropdown-menu-custom').forEach(menu => {
+                    menu.style.display = 'none';
+                });
+            }
+        });
+        
+        // Handle "All" column checkboxes
+        document.querySelectorAll('[data-week="all"]').forEach(allCheckbox => {
+            allCheckbox.addEventListener('change', function() {
+                const day = this.dataset.day;
+                const isChecked = this.checked;
+                const dayCheckboxes = document.querySelectorAll(`[data-day="${day}"]:not([data-week="all"])`);
+                
+                dayCheckboxes.forEach(checkbox => {
+                    checkbox.checked = isChecked;
+                    checkbox.indeterminate = false;
+                });
+            });
+        });
+        
+        // Handle individual day checkboxes
+        document.querySelectorAll('.day-checkbox:not([data-week="all"])').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const day = this.dataset.day;
+                const allCheckbox = document.querySelector(`[data-day="${day}"][data-week="all"]`);
+                const dayCheckboxes = document.querySelectorAll(`[data-day="${day}"]:not([data-week="all"])`);
+                
+                const checkedCount = Array.from(dayCheckboxes).filter(cb => cb.checked).length;
+                const totalCount = dayCheckboxes.length;
+                
+                if (checkedCount === totalCount) {
+                    allCheckbox.checked = true;
+                    allCheckbox.indeterminate = false;
+                } else if (checkedCount === 0) {
+                    allCheckbox.checked = false;
+                    allCheckbox.indeterminate = false;
+                } else {
+                    allCheckbox.checked = false;
+                    allCheckbox.indeterminate = true;
+                }
+            });
+        });
+        
+        function closeModal() {
+            if (confirm('Are you sure you want to close? Any unsaved changes will be lost.')) {
+                console.log('Modal closed');
+            }
+        }
+        
+        function saveCalendar() {
+            const halfWorkingDay = document.getElementById('halfWorkingDay').checked;
+            const selectedDays = {};
+            const dropdownValues = {};
+            
+            // Collect checkbox data
+            document.querySelectorAll('.day-checkbox:checked').forEach(checkbox => {
+                const day = checkbox.dataset.day;
+                const week = checkbox.dataset.week;
+                
+                if (!selectedDays[day]) {
+                    selectedDays[day] = [];
+                }
+                selectedDays[day].push(week);
+            });
+            
+            // Collect dropdown data if half working day is enabled
+            if (halfWorkingDay) {
+                document.querySelectorAll('.custom-dropdown').forEach(dropdown => {
+                    const container = dropdown.closest('.week-column');
+                    const dayRow = dropdown.closest('.day-row');
+                    const dayLabel = dayRow.querySelector('.day-label').textContent.toLowerCase();
+                    const weekIndex = Array.from(container.parentNode.children).indexOf(container);
+                    const weekNames = ['all', '1st', '2nd', '3rd', '4th', '5th'];
+                    const weekName = weekNames[weekIndex];
+                    
+                    if (!dropdownValues[dayLabel]) {
+                        dropdownValues[dayLabel] = {};
+                    }
+                    dropdownValues[dayLabel][weekName] = dropdown.textContent;
+                });
+            }
+            
+            const calendarData = {
+                halfWorkingDay,
+                selectedDays,
+                dropdownValues: halfWorkingDay ? dropdownValues : null
+            };
+            
+            console.log('Calendar Configuration:', calendarData);
+            alert('Calendar saved successfully!');
+        }
+        
+        function cancelForm() {
+            if (confirm('Are you sure you want to cancel? All changes will be lost.')) {
+                // Reset form to initial state
+                document.getElementById('halfWorkingDay').checked = false;
+                
+                // Reset all checkboxes except Saturday
+                document.querySelectorAll('.day-checkbox').forEach(cb => {
+                    if (cb.dataset.day === 'saturday') {
+                        cb.checked = true;
+                    } else {
+                        cb.checked = false;
+                        cb.indeterminate = false;
+                    }
+                });
+                
+                // Reset dropdowns
+                document.querySelectorAll('.custom-dropdown').forEach(dropdown => {
+                    dropdown.textContent = 'Full Day';
+                });
+                
+                // Hide dropdowns and show checkboxes
+                initializeForm();
+            }
+        }
+        
+        // Initialize form when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeForm();
+            
+            // Trigger change event for Saturday checkboxes to sync "All" checkbox
+            document.querySelectorAll('[data-day="saturday"]:not([data-week="all"])').forEach(checkbox => {
+                checkbox.dispatchEvent(new Event('change'));
+            });
+        });
+    </script>
+</body>
+</html>              
